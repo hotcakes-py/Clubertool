@@ -41,7 +41,7 @@ if (Test-Path $zip) { Remove-Item $zip -Force }
 [System.IO.Compression.ZipFile]::CreateFromDirectory(
   $stage,
   $zip,
-  [System.IO.Compression.CompressionLevel]::Optimal,
+  [System.IO.Compression.CompressionLevel]::NoCompression,
   $false
 )
 
