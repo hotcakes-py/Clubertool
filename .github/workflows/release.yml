@@ -19,6 +19,13 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File build/build-exe.ps1
 
+      - name: Upload unsigned artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: clubertool-unsigned
+          path: dist/Clubertool.exe
+
       - name: Submit to SignPath
         uses: signpath/github-action-submit-signing-request@v1
         with:
@@ -27,9 +34,9 @@ jobs:
           project-slug: ${{ secrets.SIGNPATH_PROJECT_SLUG }}
           signing-policy-slug: ${{ secrets.SIGNPATH_SIGNING_POLICY_SLUG }}
           artifact-configuration-slug: clubertool-exe
-          input-artifact-path: dist/Clubertool.exe
-          output-artifact-path: dist/Clubertool-signed.exe
+          github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
           wait-for-completion: true
+          output-artifact-path: dist/Clubertool-signed.exe
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
