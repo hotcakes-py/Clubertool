@@ -15,7 +15,13 @@ import { normalizeUrl } from './src/urls.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const VERSION = JSON.parse(await fsp.readFile(path.join(__dirname, 'package.json'), 'utf8')).version;
+let VERSION = process.env.CLUBERTOOL_VERSION || '0.0.0';
+try {
+  const pkg = JSON.parse(await fsp.readFile(path.join(__dirname, 'package.json'), 'utf8'));
+  if (pkg?.version) VERSION = pkg.version;
+} catch {
+  /* portable: no package.json */
+}
 
 /* Carga sencilla de .env (sin dependencias) para claves de reputación. */
 function loadEnvFile(envPath) {

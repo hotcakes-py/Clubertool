@@ -6,9 +6,14 @@ import { spawn } from "node:child_process";
 const REPO = "hotcakes-py/Clubertool";
 const ASSET_NAME = "Clubertool.exe";
 
-let currentVersion =
-  process.env.CLUBERTOOL_VERSION ||
-  JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+let currentVersion = process.env.CLUBERTOOL_VERSION || "0.0.0";
+try {
+  const pkgPath = new URL("../package.json", import.meta.url);
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+  if (!process.env.CLUBERTOOL_VERSION && pkg?.version) currentVersion = pkg.version;
+} catch {
+  /* portable: no package.json, auto-update disabled */
+}
 
 const exePath = process.env.CLUBERTOOL_EXE_PATH || "";
 let updating = false;
