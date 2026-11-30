@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Clubertool</title>
+  <meta name="description" content="Escanea webs a través de Tor, detecta rastreadores y patrones de malware y previsualiza sus páginas." />
+  <link rel="icon" href="/logo.png" />
+  <link rel="stylesheet" href="/styles.css?v=4" />
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+    <span class="grid"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Clubertool">
+      <span class="logo" aria-hidden="true">
+        <img src="/logo.png" alt="" />
+      </span>
+      <span class="brand-text">
+        <strong>Clubertool</strong>
+      </span>
+    </a>
+  </header>
+
+  <section id="tor-warning" class="tor-warning" role="alert" aria-live="assertive" hidden>
+    <div class="tor-warning-box">
+      <span class="tor-warning-icon" aria-hidden="true">!</span>
+      <div class="tor-warning-copy">
+        <strong>Tor no está disponible</strong>
+        <p id="tor-warning-text">No se pudo iniciar el motor Tor. Los escaneos en modo Tor no funcionarán; puedes cambiar a modo Directo.</p>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="hero">
+      <form id="scan-form" class="scan-card" autocomplete="off">
+        <label class="input-wrap" for="url">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.6" />
+            <path d="M3.8 12h16.4M12 3.6c2.4 2.4 3.6 5.4 3.6 8.4s-1.2 6-3.6 8.4c-2.4-2.4-3.6-5.4-3.6-8.4S9.6 6 12 3.6Z" stroke="currentColor" stroke-width="1.4" />
+          </svg>
+          <input id="url" name="url" type="text" inputmode="url" spellcheck="false"
+                 placeholder="pega una URL" />
+        </label>
+
+        <div class="mode-select">
+          <button type="button" class="mode-trigger" id="mode-trigger" data-mode="tor"
+                  aria-haspopup="listbox" aria-expanded="false" title="Conexión vía Tor. Pulsa para cambiar el modo.">
+            <span class="mode-dot" aria-hidden="true"></span>
+            <span class="mode-ip" id="mode-ip">IP —</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="mode-menu hidden" id="mode-menu" role="listbox" aria-label="Modo de conexión">
+            <button type="button" role="option" data-mode="tor" aria-selected="true">Tor</button>
+            <button type="button" role="option" data-mode="direct" aria-selected="false">Directo</button>
+          </div>
+        </div>
+
+        <button class="primary" id="submit" type="submit">
+          <span class="btn-spinner" hidden></span>
+          <span class="btn-label">Escanear</span>
+        </button>
+      </form>
+    </section>
+
+    <section id="progress" class="panel progress hidden" aria-live="polite">
+      <div class="progress-head">
+        <div>
+          <p class="eyebrow"><span></span> Escaneo en curso</p>
+          <h2 id="progress-url">—</h2>
+        </div>
+        <div class="progress-pct" id="progress-pct">0%</div>
+      </div>
+      <div class="bar"><i id="progress-bar"></i></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <section id="error-panel" class="panel error-panel hidden" role="alert">
+      <div class="error-icon" aria-hidden="true">!</div>
+      <div class="error-copy">
+        <h2>No se pudo completar el escaneo</h2>
+        <p id="error-text"></p>
+      </div>
+      <div class="error-actions">
+        <button type="button" class="ghost small" id="error-retry">Reintentar</button>
+      </div>
+    </section>
+
+    <section id="results" class="hidden">
+      <article class="verdict" id="verdict" data-verdict="bajo">
+        <div class="score-ring" id="score-ring" style="--p:0">
+          <div class="score-inner">
+            <strong id="score-value">0</strong>
+            <span>riesgo</span>
+          </div>
+        </div>
+        <div class="verdict-copy">
+          <p class="eyebrow" id="verdict-eyebrow">Resultado</p>
+          <h2 id="result-title">—</h2>
+          <p id="verdict-text" class="muted">—</p>
+          <div class="chips" id="result-chips"></div>
+        </div>
+        <div class="verdict-actions">
+          <button type="button" class="ghost tiny" id="copy-json">Copiar informe</button>
+          <button type="button" class="ghost tiny" id="new-scan">Nuevo escaneo</button>
+        </div>
+      </article>
+
+      <div class="layout">
+        <article class="panel preview-panel">
+          <header class="panel-head">
+            <h3>Previsualización</h3>
+            <span class="badge" id="shot-meta">en memoria</span>
+          </header>
+          <div class="shot-frame" id="shot-frame">
+            <img id="shot" alt="Captura de la página escaneada" />
+            <div class="shot-empty hidden" id="shot-empty">No se pudo generar la captura de esta página.</div>
+          </div>
+          <footer class="preview-foot">
+            <span class="mono" id="shot-dims"></span>
+            <a class="ghost tiny" id="open-shot" href="#" target="_blank" rel="noopener noreferrer">Abrir captura</a>
+          </footer>
+        </article>
+
+        <aside class="panel stats-panel">
+          <header class="panel-head">
+            <h3>Resumen</h3>
+            <span class="badge" id="mode-badge">IP —</span>
+          </header>
+          <div class="stats-grid">
+            <div class="stat"><strong id="stat-trackers">0</strong><span>rastreadores</span></div>
+            <div class="stat"><strong id="stat-thirdparty">0</strong><span>dominios externos</span></div>
+            <div class="stat"><strong id="stat-requests">0</strong><span>peticiones</span></div>
+            <div class="stat"><strong id="stat-findings">0</strong><span>alertas</span></div>
+            <div class="stat"><strong id="stat-cookies">0</strong><span>cookies</span></div>
+            <div class="stat"><strong id="stat-pages">0</strong><span>páginas halladas</span></div>
+          </div>
+          <div class="meta-lines">
+            <div class="meta-line"><span>Destino final</span><b class="mono" id="final-url">—</b></div>
+            <div class="meta-line"><span>Salida</span><b id="tor-exit">—</b></div>
+            <div class="meta-line"><span>Certificado</span><b id="cert-info">—</b></div>
+            <div class="meta-line"><span>Duración</span><b id="duration">—</b></div>
+          </div>
+        </aside>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" data-tab="resumen" class="active" role="tab" aria-selected="true">Resumen</button>
+        <button type="button" data-tab="rastreadores" role="tab" aria-selected="false">Rastreadores <span class="tab-count" id="tab-trackers">0</span></button>
+        <button type="button" data-tab="amenazas" role="tab" aria-selected="false">Amenazas <span class="tab-count" id="tab-findings">0</span></button>
+        <button type="button" data-tab="paginas" role="tab" aria-selected="false">Páginas <span class="tab-count" id="tab-pages">0</span></button>
+      </nav>
+
+      <div class="tab-panel" id="tab-resumen" role="tabpanel"></div>
+      <div class="tab-panel hidden" id="tab-rastreadores" role="tabpanel"></div>
+      <div class="tab-panel hidden" id="tab-amenazas" role="tabpanel"></div>
+      <div class="tab-panel hidden" id="tab-paginas" role="tabpanel">
+        <p class="muted panel-hint">
+          Páginas descubiertas en sitemaps, robots.txt y enlaces internos. Pulsa «Previsualizar» para cargarla
+          bajo demanda (también por Tor) sin guardar la captura.
+        </p>
+        <div class="pages-grid" id="pages-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" data-close></div>
+    <article class="modal-card">
+      <header class="modal-head">
+        <div class="modal-title-wrap">
+          <p class="eyebrow" id="modal-eyebrow">Previsualización</p>
+          <h3 id="modal-title">—</h3>
+          <p class="mono muted" id="modal-url">—</p>
+        </div>
+        <button class="icon-btn" type="button" id="modal-close" aria-label="Cerrar">×</button>
+      </header>
+      <div class="modal-body" id="modal-body"></div>
+    </article>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js?v=4" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+Clubertool incluye componentes de terceros:
+
+Node.js
+  https://nodejs.org
+  Licencia MIT. Copyright Node.js contributors.
+
+Tor
+  https://www.torproject.org
+  Licencia BSD 3-clause. Copyright The Tor Project, Inc.
+
+El texto completo de ambas licencias está disponible en sus sitios oficiales.

@@ -1,0 +1,14 @@
+node_modules/
+tools/
+*.log
+.env
+.DS_Store
+
+# Compilación del ejecutable
+build/app/
+build/app.new/
+build/app.old/
+build/payload.zip
+build/logo.ico
+build/buildinfo.cs
+dist/

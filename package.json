@@ -1,0 +1,16 @@
+{
+  "name": "clubertool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Escáner de rastreadores y malware sobre la red Tor, con previsualización de páginas en memoria",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File build/build-exe.ps1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
