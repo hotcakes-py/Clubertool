@@ -1,6 +1,6 @@
 {
   "name": "clubertool",
-  "version": "1.0.4",
+  "version": "1.0.6",
   "private": true,
   "description": "Escáner de rastreadores y malware sobre la red Tor, con previsualización de páginas en memoria",
   "type": "module",
