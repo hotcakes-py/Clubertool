@@ -8,6 +8,8 @@ on:
 jobs:
   build-and-sign:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -35,8 +37,9 @@ jobs:
           signing-policy-slug: ${{ secrets.SIGNPATH_SIGNING_POLICY_SLUG }}
           artifact-configuration-slug: clubertool-exe
           github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           wait-for-completion: true
-          output-artifact-path: dist/Clubertool-signed.exe
+          output-artifact-directory: dist
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
