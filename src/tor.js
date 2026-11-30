@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+﻿import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import net from 'node:net';
@@ -83,7 +83,7 @@ export class TorManager {
       if (candidate && fs.existsSync(candidate)) return candidate;
     }
 
-    // Búsqueda superficial dentro de tools/tor (por si el bundle cambia de estructura).
+    // BÃºsqueda superficial dentro de tools/tor (por si el bundle cambia de estructura).
     try {
       const stack = [this.bundleDir];
       let depth = 0;
@@ -97,7 +97,7 @@ export class TorManager {
         }
       }
     } catch {
-      /* no existe todavía */
+      /* no existe todavÃ­a */
     }
 
     return null;
@@ -258,14 +258,14 @@ export class TorManager {
       const binary = this.findBinary();
       if (!binary) {
         this.state = 'missing';
-        throw new Error('No se detectó Tor instalado.');
+        throw new Error('No se detectÃ³ Tor instalado.');
       }
 
       this.binary = binary;
       this.state = 'starting';
       this.error = null;
       this.logTail = [];
-      onProgress('Arrancando el motor Tor…');
+      onProgress('Arrancando el motor Torâ€¦');
 
       await fsp.mkdir(this.dataDir, { recursive: true });
 
@@ -306,7 +306,7 @@ export class TorManager {
           if (settled) return;
           settled = true;
           clearInterval(interval);
-          reject(new Error('Tor tardó demasiado en conectarse (revisa tu conexión)'));
+          reject(new Error('Tor tardÃ³ demasiado en conectarse (revisa tu conexiÃ³n)'));
         }, 180000);
 
         const handleLine = (line) => {
@@ -315,7 +315,7 @@ export class TorManager {
           if (this.logTail.length > 40) this.logTail.shift();
 
           const progress = line.match(/Bootstrapped (\d+)%/);
-          if (progress) onProgress(`Conectando a la red Tor… ${progress[1]}%`);
+          if (progress) onProgress(`Conectando a la red Torâ€¦ ${progress[1]}%`);
 
           if (/Bootstrapped 100%/.test(line) && !settled) {
             settled = true;
@@ -348,7 +348,7 @@ export class TorManager {
           clearInterval(interval);
           clearTimeout(timer);
           const detail = this.logTail.slice(-3).join(' | ');
-          reject(new Error(`El motor Tor se cerró (código ${code})${detail ? `: ${detail}` : ''}`));
+          reject(new Error(`El motor Tor se cerrÃ³ (cÃ³digo ${code})${detail ? `: ${detail}` : ''}`));
         });
       });
 
@@ -364,7 +364,7 @@ export class TorManager {
       this.state = 'running';
       this.external = false;
       this._statusCache = null;
-      onProgress('Comprobando salida de Tor…');
+      onProgress('Comprobando salida de Torâ€¦');
       await this.#checkExit();
       return this.status({ fast: true });
     })()
@@ -411,108 +411,5 @@ export class TorManager {
       this.port = null;
     }
     this._statusCache = null;
-  }
-
-  /* ------------------------------ descarga --------------------------- */
-
-  async install(onProgress = () => {}) {
-    if (this.state === 'downloading') throw new Error('Ya se está descargando Tor');
-
-    this.state = 'downloading';
-    this.error = null;
-    this.download = { received: 0, total: 0, percent: 0, phase: 'buscando versión' };
-
-    try {
-      await fsp.mkdir(this.bundleDir, { recursive: true });
-      const version = await this.#latestVersion();
-      const file = this.#bundleUrl(version);
-
-      this.download.phase = 'descargando';
-      onProgress(`Descargando Tor ${version}…`);
-
-      const response = await fetch(file, { redirect: 'follow' });
-      if (!response.ok || !response.body) {
-        throw new Error(`No se pudo descargar Tor (HTTP ${response.status})`);
-      }
-
-      const total = Number(response.headers.get('content-length') || 0);
-      this.download.total = total;
-
-      const reader = response.body.getReader();
-      const chunks = [];
-      let received = 0;
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(Buffer.from(value));
-        received += value.length;
-        this.download.received = received;
-        this.download.percent = total ? Math.round((received / total) * 100) : 0;
-        onProgress(
-          total
-            ? `Descargando Tor… ${this.download.percent}%`
-            : `Descargando Tor… ${(received / 1024 / 1024).toFixed(1)} MB`
-        );
-      }
-
-      const archive = path.join(os.tmpdir(), `clubertool-tor-${Date.now()}.tar.gz`);
-      await fsp.writeFile(archive, Buffer.concat(chunks));
-
-      this.download.phase = 'extrayendo';
-      onProgress('Extrayendo el motor Tor…');
-
-      await new Promise((resolve, reject) => {
-        const proc = spawn('tar', ['-xzf', archive, '-C', this.bundleDir], {
-          windowsHide: true,
-          stdio: ['ignore', 'ignore', 'pipe']
-        });
-        let stderr = '';
-        proc.stderr.on('data', (chunk) => (stderr += chunk.toString()));
-        proc.once('exit', (code) => {
-          if (code === 0) resolve();
-          else reject(new Error(`No se pudo extraer Tor: ${stderr.trim() || `código ${code}`}`));
-        });
-        proc.once('error', reject);
-      });
-
-      await fsp.rm(archive, { force: true });
-
-      this.download.phase = 'listo';
-      this.binary = this.findBinary();
-      if (!this.binary) throw new Error('La descarga terminó pero no se encontró tor.exe');
-
-      this.state = 'stopped';
-      this.download = null;
-      return this.start(onProgress);
-    } catch (error) {
-      this.state = 'error';
-      this.error = error.message;
-      this.download = null;
-      throw error;
-    }
-  }
-
-  async #latestVersion() {
-    const response = await fetch('https://dist.torproject.org/torbrowser/', { redirect: 'follow' });
-    if (!response.ok) throw new Error(`No se pudo consultar la última versión de Tor (HTTP ${response.status})`);
-    const html = await response.text();
-    const versions = [...html.matchAll(/href="(\d+)\.(\d+)\.(\d+)\/"/g)].map((m) =>
-      [Number(m[1]), Number(m[2]), Number(m[3])]
-    );
-    if (!versions.length) throw new Error('No se pudo determinar la versión de Tor');
-    versions.sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2]);
-    return versions[0].join('.');
-  }
-
-  #bundleUrl(version) {
-    const base = `https://dist.torproject.org/torbrowser/${version}`;
-    if (process.platform === 'win32') {
-      return `${base}/tor-expert-bundle-windows-x86_64-${version}.tar.gz`;
-    }
-    if (process.platform === 'darwin') {
-      return `${base}/tor-expert-bundle-macos-x86_64-${version}.tar.gz`;
-    }
-    return `${base}/tor-expert-bundle-linux-x86_64-${version}.tar.gz`;
   }
 }

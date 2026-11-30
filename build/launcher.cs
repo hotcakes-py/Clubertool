@@ -15,7 +15,7 @@ namespace Clubertool
 {
     internal static class Launcher
     {
-        private const string MutexName = @"Local\Clubertool.Launcher";
+        private const string MutexName = @"Local\Galdrux.Clubertool";
         private const int FirstPort = 7777;
         private const int LastPort = 7795;
 
@@ -93,7 +93,7 @@ namespace Clubertool
                 : Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "Clubertool");
-            appDir = Path.Combine(dataDir, "app");
+            appDir = Path.Combine(dataDir, "runtime");
             logPath = Path.Combine(dataDir, "clubertool.log");
             Directory.CreateDirectory(dataDir);
             EnsureLog();
@@ -196,7 +196,7 @@ namespace Clubertool
             }
             Directory.CreateDirectory(tempDir);
 
-            using (Stream resource = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))
+            using (Stream resource = Assembly.GetExecutingAssembly().GetManifestResourceStream("clubertool.dat"))
             {
                 if (resource == null) throw new InvalidOperationException("El paquete interno de Clubertool no está disponible.");
                 using (ZipArchive archive = new ZipArchive(resource, ZipArchiveMode.Read))

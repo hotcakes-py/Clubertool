@@ -190,18 +190,6 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, { ok: true });
   }
 
-  if (pathname === '/api/tor/setup' && req.method === 'POST') {
-    if (tor.state === 'downloading') {
-      return sendJson(res, 200, { ok: true, alreadyRunning: true });
-    }
-    tor
-      .install()
-      .catch((error) => {
-        console.error('[tor] Error instalando:', error.message);
-      });
-    return sendJson(res, 202, { ok: true, started: true });
-  }
-
   if (pathname === '/api/scan' && req.method === 'POST') {
     let body;
     try {

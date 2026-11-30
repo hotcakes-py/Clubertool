@@ -2,8 +2,8 @@
 
 $root = Split-Path -Parent $PSScriptRoot
 $build = $PSScriptRoot
-$stage = Join-Path $build 'app'
-$zip = Join-Path $build 'payload.zip'
+$stage = Join-Path $build 'runtime'
+$zip = Join-Path $build 'clubertool.dat'
 $exe = Join-Path $root 'dist\Clubertool.exe'
 $ico = Join-Path $build 'logo.ico'
 $buildInfo = Join-Path $build 'buildinfo.cs'
@@ -98,7 +98,7 @@ if (Test-Path $exe) {
 }
 
 & $csc /nologo /target:winexe /optimize+ /platform:anycpu /codepage:65001 `
-  "/win32icon:$ico" "/resource:$zip,payload.zip" "/out:$exe" `
+  "/win32icon:$ico" "/win32manifest:$build\app.manifest" "/resource:$zip,clubertool.dat" "/out:$exe" `
   /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll `
   /reference:System.Windows.Forms.dll /reference:System.IO.Compression.dll `
   /reference:System.IO.Compression.FileSystem.dll `
