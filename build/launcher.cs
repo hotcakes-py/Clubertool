@@ -72,9 +72,27 @@ namespace Clubertool
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            dataDir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Clubertool");
+            string baseDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            string portableDir = Path.Combine(baseDir, "Clubertool_data");
+            bool usePortable = false;
+            try
+            {
+                Directory.CreateDirectory(portableDir);
+                string probe = Path.Combine(portableDir, ".probe");
+                File.WriteAllText(probe, "ok");
+                File.Delete(probe);
+                usePortable = true;
+            }
+            catch
+            {
+                usePortable = false;
+            }
+
+            dataDir = usePortable
+                ? portableDir
+                : Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Clubertool");
             appDir = Path.Combine(dataDir, "app");
             logPath = Path.Combine(dataDir, "clubertool.log");
             Directory.CreateDirectory(dataDir);

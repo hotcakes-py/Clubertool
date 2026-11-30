@@ -229,7 +229,7 @@ async function handleApi(req, res, url) {
         if (status.state !== 'running') {
           if (status.state === 'missing') {
             const error = new Error(
-              'El motor Tor no está disponible. Reinstala Clubertool o coloca el binario en tools/tor.'
+              'No se detectó Tor. Instálalo por separado y arráncalo en el puerto 9050.'
             );
             error.code = 'TOR_MISSING';
             throw error;

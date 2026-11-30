@@ -258,7 +258,7 @@ export class TorManager {
       const binary = this.findBinary();
       if (!binary) {
         this.state = 'missing';
-        throw new Error('No se encontró el motor Tor. Reinstala Clubertool o coloca el binario en tools/tor.');
+        throw new Error('No se detectó Tor instalado.');
       }
 
       this.binary = binary;
