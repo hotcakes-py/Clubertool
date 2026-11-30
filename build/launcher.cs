@@ -241,6 +241,8 @@ namespace Clubertool
             info.EnvironmentVariables["CLUBERTOOL_NO_OPEN"] = "1";
             info.EnvironmentVariables["CLUBERTOOL_CONTROL_TOKEN"] = controlToken;
             info.EnvironmentVariables["CLUBERTOOL_CONFIG_DIR"] = dataDir;
+            info.EnvironmentVariables["CLUBERTOOL_EXE_PATH"] = Process.GetCurrentProcess().MainModule.FileName;
+            info.EnvironmentVariables["CLUBERTOOL_VERSION"] = BuildInfo.AppVersion;
 
             EnsureLog();
 

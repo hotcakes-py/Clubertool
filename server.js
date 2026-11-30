@@ -10,6 +10,7 @@ import { TorManager } from './src/tor.js';
 import { JobQueue } from './src/jobs.js';
 import { shots } from './src/shots.js';
 import { scanSite } from './src/scan.js';
+import { startAutoUpdate } from './src/update.js';
 import { normalizeUrl } from './src/urls.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -364,6 +365,12 @@ function listen(port, attempt = 0) {
     console.log('');
 
     startTorAtBoot();
+
+    try {
+      startAutoUpdate();
+    } catch {
+      /* ignore */
+    }
 
     if (!process.env.CLUBERTOOL_NO_OPEN) {
       try {
