@@ -231,8 +231,20 @@ async function handleApi(req, res, url) {
       args.unshift(`--proxy-server=${proxy}`);
     }
 
-    const proc = spawn(chromePath, args, { detached: true, stdio: 'ignore', windowsHide: false });
-    proc.unref();
+    args.unshift('--new-window');
+    args.unshift('--start-maximized');
+
+    if (process.platform === 'win32') {
+      const launcher = spawn('cmd', ['/c', 'start', '', chromePath, ...args], {
+        detached: true,
+        windowsHide: true,
+        stdio: 'ignore'
+      });
+      launcher.unref();
+    } else {
+      const proc = spawn(chromePath, args, { detached: true, stdio: 'ignore', windowsHide: false });
+      proc.unref();
+    }
     return sendJson(res, 200, { ok: true });
   }
 
