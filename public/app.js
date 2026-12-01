@@ -822,6 +822,21 @@ function bindEvents() {
     }
   });
 
+  $('#open-browser').addEventListener('click', async () => {
+    if (!state.result) return;
+    const url = state.result.finalUrl || state.result.targetUrl;
+    if (!url) return;
+    try {
+      await api('/api/open', {
+        method: 'POST',
+        body: JSON.stringify({ url, mode: state.mode })
+      });
+      toast('Abriendo en navegador aislado…');
+    } catch (error) {
+      toast(error.message || 'No se pudo abrir el navegador');
+    }
+  });
+
   $('#modal-close').addEventListener('click', closeModal);
   $('#modal .modal-backdrop').addEventListener('click', closeModal);
   document.addEventListener('keydown', (event) => {

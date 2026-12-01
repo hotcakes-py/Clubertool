@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -193,6 +194,45 @@ async function handleApi(req, res, url) {
 
   if (pathname === '/api/tor/stop' && req.method === 'POST') {
     await tor.stop();
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (pathname === '/api/open' && req.method === 'POST') {
+    const body = await readBody(req);
+    let target;
+    try {
+      target = normalizeUrl(body.url);
+    } catch (error) {
+      return sendError(res, 400, error.message, 'BAD_URL');
+    }
+
+    const mode = body.mode === 'direct' ? 'direct' : 'tor';
+    const chromePath = findChrome();
+    if (!chromePath) return sendError(res, 500, 'No se encontró Chrome ni Edge instalado.');
+
+    let proxy = null;
+    if (mode === 'tor') {
+      let status = await tor.status({ fast: true });
+      if (status.state !== 'running') {
+        try {
+          status = await tor.start();
+        } catch (error) {
+          return sendError(res, 500, error.message, 'TOR_START_FAILED');
+        }
+      }
+      if (!status.port) return sendError(res, 500, 'Tor no disponible.');
+      proxy = `socks5://127.0.0.1:${status.port}`;
+    }
+
+    const profileDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'clubertool-open-'));
+    const args = ['--no-first-run', '--no-default-browser-check', `--user-data-dir=${profileDir}`, target];
+    if (proxy) {
+      args.unshift('--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1');
+      args.unshift(`--proxy-server=${proxy}`);
+    }
+
+    const proc = spawn(chromePath, args, { detached: true, stdio: 'ignore', windowsHide: false });
+    proc.unref();
     return sendJson(res, 200, { ok: true });
   }
 
